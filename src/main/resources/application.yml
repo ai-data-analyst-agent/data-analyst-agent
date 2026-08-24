@@ -1,0 +1,30 @@
+spring:
+  application:
+    name: data-analyst-agent
+
+  datasource:
+    url: ${DB_ADMIN_URL:jdbc:postgresql://localhost:5432/chinook}
+    username: ${DB_ADMIN_USER:app}
+    password: ${DB_ADMIN_PASSWORD}
+
+  flyway:
+    locations: classpath:db/migration
+
+  ai:
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      chat:
+        model: ${OLLAMA_MODEL:llama3.1}
+
+app:
+  datasource:
+    readonly:
+      url: ${DB_READONLY_URL:jdbc:postgresql://localhost:5432/chinook}
+      username: ${DB_READONLY_USER:analyst_ro}
+      password: ${DB_READONLY_PASSWORD}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

@@ -20,3 +20,11 @@ Travail en parallèle sur deux branches :
 
 - `feat/j0-data-layer` — couche données/infra
 - `feat/j0-app-layer` — couche application/IA
+
+### Lancer en local
+
+1. Copier `.env.example` en `.env` et renseigner les mots de passe (`DB_ADMIN_PASSWORD`, `DB_READONLY_PASSWORD`).
+2. Démarrer Postgres (via le `docker-compose.yml` de la couche data) et Ollama en local.
+3. `./mvnw spring-boot:run`
+
+L'API expose `POST /api/query` avec un body `{"question": "..."}`.
