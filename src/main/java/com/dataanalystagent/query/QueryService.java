@@ -13,13 +13,13 @@ public class QueryService {
 
     // Placeholder schema context until SchemaService (data layer) is available.
     private static final String SCHEMA_CONTEXT = """
-            Table Artist(ArtistId, Name)
-            Table Album(AlbumId, Title, ArtistId)
-            Table Track(TrackId, Name, AlbumId, GenreId, Milliseconds, UnitPrice)
-            Table Genre(GenreId, Name)
-            Table Customer(CustomerId, FirstName, LastName, Country, Email)
-            Table Invoice(InvoiceId, CustomerId, InvoiceDate, Total)
-            Table InvoiceLine(InvoiceLineId, InvoiceId, TrackId, UnitPrice, Quantity)
+            Table artist(artist_id, name)
+            Table album(album_id, title, artist_id)
+            Table track(track_id, name, album_id, genre_id, media_type_id, milliseconds, unit_price)
+            Table genre(genre_id, name)
+            Table customer(customer_id, first_name, last_name, country, email)
+            Table invoice(invoice_id, customer_id, invoice_date, total)
+            Table invoice_line(invoice_line_id, invoice_id, track_id, unit_price, quantity)
             """;
 
     private static final String SYSTEM_PROMPT = """
