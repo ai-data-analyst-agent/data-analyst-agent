@@ -1,12 +1,9 @@
 package com.dataanalystagent.query;
 
-import java.util.List;
-import java.util.Map;
-
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.stereotype.Service;
 
-import com.dataanalystagent.sql.SqlExecutor;
+import com.dataanalystagent.sql.SqlQueryTool;
 
 @Service
 public class QueryService {
@@ -23,31 +20,38 @@ public class QueryService {
             """;
 
     private static final String SYSTEM_PROMPT = """
-            You are a PostgreSQL expert. Given a database schema and a question in natural language,
-            write a single read-only SQL query (SELECT only) that answers the question.
-            Reply with the SQL query only, no explanation, no markdown code fences.
+            You are a PostgreSQL expert analyzing a database on behalf of the user.
+            Use the executeQuery tool to run a single read-only SQL SELECT query that answers the question.
+            Call the tool exactly once with your best query.
+            Always use single quotes for string literals (e.g. WHERE name = 'Rock'), never double quotes.
 
             Schema:
             %s
             """.formatted(SCHEMA_CONTEXT);
 
     private final ChatClient chatClient;
-    private final SqlExecutor sqlExecutor;
+    private final SqlQueryTool sqlQueryTool;
 
-    public QueryService(ChatClient.Builder chatClientBuilder, SqlExecutor sqlExecutor) {
+    public QueryService(ChatClient.Builder chatClientBuilder, SqlQueryTool sqlQueryTool) {
         this.chatClient = chatClientBuilder.build();
-        this.sqlExecutor = sqlExecutor;
+        this.sqlQueryTool = sqlQueryTool;
     }
 
     public QueryResult ask(String question) {
-        String sql = chatClient.prompt()
+        chatClient.prompt()
                 .system(SYSTEM_PROMPT)
                 .user(question)
+                .tools(sqlQueryTool)
                 .call()
-                .content()
-                .trim();
+                .content();
 
-        List<Map<String, Object>> rows = sqlExecutor.execute(sql);
-        return new QueryResult(sql, rows);
+        if (sqlQueryTool.getLastSql() == null) {
+            String reason = sqlQueryTool.getLastRejectionReason();
+            throw new IllegalStateException(reason != null
+                    ? "The model could not produce a valid query: " + reason
+                    : "The model did not run any SQL query for this question");
+        }
+
+        return new QueryResult(sqlQueryTool.getLastSql(), sqlQueryTool.getLastRows());
     }
 }
