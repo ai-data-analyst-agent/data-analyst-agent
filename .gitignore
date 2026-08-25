@@ -34,3 +34,6 @@ build/
 
 ### Env ###
 .env
+
+### Local docs ###
+AI_Data_Analyst_Agent_Plan.pdf

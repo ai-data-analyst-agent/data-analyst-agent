@@ -1,30 +1,39 @@
 # data-analyst-agent
 
-Agent IA qui répond en langage naturel à des questions sur une base de données (Chinook), en générant et exécutant des requêtes SQL en lecture seule.
+Agent conversationnel d'analyse de données. Pose une question en langage naturel sur une base de données (Chinook), l'agent génère et exécute une requête SQL en lecture seule, et se corrige seul en cas d'erreur.
 
 ## Stack
 
-- **Application / IA** : Spring Boot, Spring AI, Flyway, Actuator
-- **Données / infra** : PostgreSQL, Docker Compose
+- **Backend / orchestrateur** : Java, Spring Boot, Spring AI, Flyway
+- **Base analysée** : PostgreSQL, utilisateur read-only
+- **Base applicative** : PostgreSQL (traces d'agent)
 
-## Architecture
+## Structure du repo
 
-Deux couches :
-
-- **Data & infra** — provisioning de la base (Chinook), utilisateur `analyst_ro` en lecture seule, permissions (`GRANT`/`REVOKE`, `statement_timeout`), `SchemaService`.
-- **Application & IA** — API Spring Boot, config Spring AI, `SqlExecutor`, endpoint `POST /api/query` qui transforme une question en langage naturel en requête SQL et renvoie le résultat.
+```
+/backend    Spring Boot : orchestrateur, tools, traces
+/sandbox    Service d'exécution Python isolé (à venir)
+/frontend   React + Vite + TypeScript (à venir)
+/evals      Harnais d'évaluation (à venir)
+/docs       Documentation technique (à venir)
+docker-compose.yml
+```
 
 ## Développement
 
 Travail en parallèle sur deux branches :
 
-- `feat/j0-data-layer` — couche données/infra
-- `feat/j0-app-layer` — couche application/IA
+- `feat/j0-data-layer` — provisioning Postgres (Chinook, utilisateur `analyst_ro`)
+- `feat/j0-app-layer` — backend Spring Boot
 
 ### Lancer en local
 
 1. Copier `.env.example` en `.env` et renseigner les mots de passe (`DB_ADMIN_PASSWORD`, `DB_READONLY_PASSWORD`).
-2. Démarrer Postgres (via le `docker-compose.yml` de la couche data) et Ollama en local.
-3. `./mvnw spring-boot:run`
+2. Démarrer Postgres (via `docker-compose.yml`) et Ollama en local.
+3. `cd backend && ./mvnw spring-boot:run`
 
 L'API expose `POST /api/query` avec un body `{"question": "..."}`.
+
+## Licence
+
+MIT
